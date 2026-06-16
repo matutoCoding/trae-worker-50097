@@ -1,0 +1,421 @@
+@use '@/styles/variables.scss' as *;
+
+.container {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #1A1033 0%, #2D1B69 15%, $color-bg-page 50%);
+  padding-bottom: $spacing-xl;
+}
+
+.memorialHero {
+  padding: $spacing-xl $page-padding $spacing-3xl;
+  text-align: center;
+  position: relative;
+}
+
+.starsBg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.star {
+  position: absolute;
+  font-size: 24rpx;
+  opacity: 0.6;
+
+  &:nth-child(1) { top: 60rpx; left: 60rpx; }
+  &:nth-child(2) { top: 120rpx; right: 80rpx; }
+  &:nth-child(3) { top: 200rpx; left: 100rpx; }
+  &:nth-child(4) { top: 80rpx; right: 200rpx; }
+  &:nth-child(5) { top: 260rpx; right: 120rpx; }
+  &:nth-child(6) { top: 300rpx; left: 160rpx; }
+}
+
+.memorialAvatar {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: 50%;
+  margin: 0 auto $spacing-md;
+  border: 8rpx solid rgba(255,255,255,0.2);
+  box-shadow: 0 0 60rpx rgba(123, 91, 255, 0.4);
+}
+
+.memorialName {
+  font-size: $font-size-2xl;
+  font-weight: $font-weight-bold;
+  color: #FFFFFF;
+  margin-bottom: $spacing-xs;
+  display: block;
+}
+
+.memorialDates {
+  font-size: $font-size-sm;
+  color: rgba(255,255,255,0.7);
+  display: block;
+  margin-bottom: $spacing-sm;
+}
+
+.memorialEpitaph {
+  font-size: $font-size-sm;
+  color: rgba(255,255,255,0.8);
+  font-style: italic;
+  line-height: $line-height-normal;
+  max-width: 560rpx;
+  margin: 0 auto;
+  display: block;
+}
+
+.actionRow {
+  display: flex;
+  justify-content: center;
+  gap: $spacing-md;
+  margin-top: $spacing-lg;
+}
+
+.actionBtn {
+  padding: $spacing-sm $spacing-lg;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  transition: all $transition-base;
+
+  &.primary {
+    background: $color-primary;
+    color: $color-text-white;
+  }
+
+  &.ghost {
+    background: rgba(255,255,255,0.15);
+    color: #FFFFFF;
+  }
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.contentArea {
+  padding: 0 $page-padding;
+  margin-top: -$spacing-lg;
+}
+
+.createCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-2xl $spacing-xl;
+  text-align: center;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.createEmoji {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: $spacing-md;
+}
+
+.createTitle {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-xs;
+  display: block;
+}
+
+.createDesc {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+  margin-bottom: $spacing-lg;
+  display: block;
+}
+
+.createBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: $button-height-lg;
+  padding: 0 $spacing-2xl;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  color: $color-text-white;
+  border-radius: $radius-button;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.formCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.formTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-md;
+  display: block;
+}
+
+.formItem {
+  margin-bottom: $spacing-lg;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.formLabel {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-secondary;
+  margin-bottom: $spacing-sm;
+  display: block;
+}
+
+.formLabelRequired::before {
+  content: '*';
+  color: $color-error;
+  margin-right: 4rpx;
+}
+
+.formInput {
+  width: 100%;
+  height: 88rpx;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  padding: 0 $spacing-md;
+  box-sizing: border-box;
+}
+
+.formInputText {
+  width: 100%;
+  height: 100%;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+}
+
+.formTextarea {
+  width: 100%;
+  min-height: 180rpx;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+  padding: $spacing-md;
+  box-sizing: border-box;
+  font-size: $font-size-md;
+  color: $color-text-primary;
+  line-height: $line-height-normal;
+}
+
+.uploadBtn {
+  width: 200rpx;
+  height: 200rpx;
+  border-radius: $radius-lg;
+  border: 4rpx dashed $color-text-disabled;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: $spacing-xs;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+.uploadPlus {
+  font-size: 56rpx;
+  color: $color-text-disabled;
+}
+
+.uploadText {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.themeGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: $spacing-sm;
+}
+
+.themeItem {
+  aspect-ratio: 1;
+  border-radius: $radius-md;
+  border: 4rpx solid transparent;
+  transition: all $transition-base;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+
+  &.active {
+    border-color: $color-primary;
+    box-shadow: 0 4rpx 12rpx rgba(123,91,255,0.3);
+  }
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+.reminderCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.reminderHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: $spacing-md;
+}
+
+.reminderTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  display: flex;
+  align-items: center;
+  gap: $spacing-xs;
+}
+
+.reminderList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+}
+
+.reminderItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-md;
+  background: $color-bg-page;
+  border-radius: $radius-md;
+}
+
+.reminderInfo {
+  flex: 1;
+}
+
+.reminderName {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  margin-bottom: 4rpx;
+  display: block;
+}
+
+.reminderDate {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.memoryTimeline {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.memoryItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-md;
+  box-shadow: $shadow-card;
+}
+
+.memoryTime {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-bottom: $spacing-sm;
+  display: block;
+}
+
+.memoryContent {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  line-height: $line-height-normal;
+}
+
+.memoryImages {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8rpx;
+  margin-top: $spacing-sm;
+}
+
+.memoryImg {
+  aspect-ratio: 1;
+  border-radius: $radius-sm;
+  background: $color-bg-hover;
+}
+
+.bottomBar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: $color-bg-card;
+  padding: $spacing-md $page-padding;
+  padding-bottom: calc($spacing-md + env(safe-area-inset-bottom));
+  box-shadow: 0 -4rpx 16rpx rgba(0,0,0,0.06);
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+}
+
+.cancelBtn {
+  flex: 1;
+  height: $button-height-lg;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $color-bg-page;
+  color: $color-text-secondary;
+  border-radius: $radius-button;
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+.saveBtn {
+  flex: 1.5;
+  height: $button-height-lg;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  border-radius: $radius-button;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: $color-text-white;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.99);
+  }
+}

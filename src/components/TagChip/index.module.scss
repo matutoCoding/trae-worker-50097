@@ -1,0 +1,85 @@
+@use '@/styles/variables.scss' as *;
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: $radius-round;
+  transition: all $transition-base;
+}
+
+.tag_clickable {
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.tag_sm {
+  padding: 4rpx 16rpx;
+}
+
+.tag_md {
+  padding: 10rpx 24rpx;
+}
+
+.tagText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+}
+
+.tag_sm .tagText {
+  font-size: $font-size-xs;
+}
+
+// 默认
+.tag_default {
+  background: $color-bg-page;
+  border: 2rpx solid $color-border;
+}
+.tag_default .tagText { color: $color-text-secondary; }
+
+// 主色
+.tag_primary {
+  background: $color-primary-bg;
+  border: 2rpx solid transparent;
+}
+.tag_primary .tagText { color: $color-primary; }
+.tag_primary.tag_active {
+  background: $color-primary;
+  border-color: $color-primary;
+}
+.tag_primary.tag_active .tagText { color: $color-text-white; }
+
+// 暖色
+.tag_warm {
+  background: $color-warm-bg;
+  border: 2rpx solid transparent;
+}
+.tag_warm .tagText { color: $color-warm; }
+.tag_warm.tag_active {
+  background: $color-warm;
+  border-color: $color-warm;
+}
+.tag_warm.tag_active .tagText { color: $color-text-white; }
+
+// 成功
+.tag_success {
+  background: $color-success-bg;
+  border: 2rpx solid transparent;
+}
+.tag_success .tagText { color: $color-success; }
+
+// 警告
+.tag_warning {
+  background: $color-warning-bg;
+  border: 2rpx solid transparent;
+}
+.tag_warning .tagText { color: $color-warning; }
+
+// 错误
+.tag_error {
+  background: $color-error-bg;
+  border: 2rpx solid transparent;
+}
+.tag_error .tagText { color: $color-error; }

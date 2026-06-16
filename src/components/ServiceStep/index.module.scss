@@ -1,0 +1,95 @@
+@use '@/styles/variables.scss' as *;
+
+.stepsContainer {
+  display: flex;
+  flex-direction: column;
+}
+
+.stepItem {
+  display: flex;
+  min-height: 120rpx;
+}
+
+.stepLineContainer {
+  width: 44rpx;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepLine {
+  width: 4rpx;
+  flex: 1;
+  background: $color-border;
+  margin-top: 36rpx;
+}
+
+.stepLineDone {
+  background: $color-primary;
+}
+
+.stepContent {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  padding-bottom: $spacing-md;
+}
+
+.stepCircle {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: $radius-round;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-right: $spacing-md;
+}
+
+.stepCircleDone {
+  background: $color-primary;
+}
+
+.stepCircleActive {
+  background: $color-primary;
+  box-shadow: 0 0 0 8rpx rgba(123, 91, 255, 0.15);
+}
+
+.stepCirclePending {
+  background: $color-bg-page;
+  border: 2rpx solid $color-border;
+}
+
+.stepCheckIcon {
+  color: $color-text-white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-bold;
+}
+
+.stepIndex {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-semibold;
+  color: $color-text-tertiary;
+}
+
+.stepText {
+  flex: 1;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-tertiary;
+  display: block;
+  margin-bottom: 4rpx;
+}
+
+.stepTitleActive {
+  color: $color-text-primary;
+}
+
+.stepDesc {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
