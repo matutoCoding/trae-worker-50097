@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { View, Text, Image, ScrollView } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import styles from './index.module.scss';
@@ -6,12 +6,22 @@ import {
   mockUrnProducts, mockMemorialProducts, 
   mockAnniversaryReminders, mockCloudMemorials 
 } from '@/data/mock';
+import type { AnniversaryReminderType } from '@/types';
 
 type ProductTab = 'urn' | 'souvenir' | 'all';
+
+const bannerGradients = [
+  'linear-gradient(135deg, #A855F7 0%, #6366F1 100%)',
+  'linear-gradient(135deg, #F59E0B 0%, #EF4444 100%)',
+  'linear-gradient(135deg, #10B981 0%, #06B6D4 100%)',
+  'linear-gradient(135deg, #F472B6 0%, #A855F7 100%)'
+];
 
 const MemorialPage: React.FC = () => {
   const [tab, setTab] = useState<ProductTab>('all');
   const [reminders, setReminders] = useState(mockAnniversaryReminders);
+
+  const sortedReminders = useMemo(() => [...reminders].sort((a, b) => a.daysLeft - b.daysLeft), [reminders]);
 
   const allProducts = [
     ...mockUrnProducts.map(p => ({ ...p, type: 'urn' as const })),
@@ -25,14 +35,12 @@ const MemorialPage: React.FC = () => {
       : allProducts.filter(p => p.type !== 'urn');
 
   const toggleReminder = (id: string) => {
-    console.log('[MemorialPage] 切换提醒:', id);
     setReminders(prev => prev.map(r => 
       r.id === id ? { ...r, enabled: !r.enabled } : r
     ));
   };
 
   const handleCreateMemorial = () => {
-    console.log('[MemorialPage] 创建云纪念馆');
     Taro.navigateTo({
       url: '/pages/cloud-memorial/index',
       fail: (err) => console.error('[MemorialPage] 跳转失败:', err)
@@ -40,7 +48,6 @@ const MemorialPage: React.FC = () => {
   };
 
   const handleProductClick = (productId: string) => {
-    console.log('[MemorialPage] 点击商品:', productId);
     Taro.navigateTo({
       url: `/pages/ashes/index?productId=${productId}`,
       fail: (err) => console.error('[MemorialPage] 跳转失败:', err)
@@ -48,7 +55,6 @@ const MemorialPage: React.FC = () => {
   };
 
   const handleMemorialCardClick = (id: string) => {
-    console.log('[MemorialPage] 点击纪念馆:', id);
     Taro.navigateTo({
       url: `/pages/cloud-memorial/index?id=${id}`,
       fail: (err) => console.error('[MemorialPage] 跳转失败:', err)
@@ -64,7 +70,7 @@ const MemorialPage: React.FC = () => {
     };
   };
 
-  const getReminderTypeLabel = (type: string) => {
+  const getReminderTypeLabel = (type: AnniversaryReminderType) => {
     switch (type) {
       case 'birthday': return '🎂 生日纪念';
       case 'passing': return '🕊️ 离开纪念日';
@@ -72,7 +78,7 @@ const MemorialPage: React.FC = () => {
     }
   };
 
-  const getReminderColor = (type: string) => {
+  const getReminderColor = (type: AnniversaryReminderType) => {
     switch (type) {
       case 'birthday': return '#F59E0B';
       case 'passing': return '#7B5BFF';
@@ -97,9 +103,9 @@ const MemorialPage: React.FC = () => {
           </View>
         </View>
 
-        <Text className={styles.sectionTitle}>我的纪念馆</Text>
+        <Text className={styles.sectionTitle}>我的纪念馆 ({mockCloudMemorials.length})</Text>
         <View className={styles.memorialList}>
-          {mockCloudMemorials.map(memorial => (
+          {mockCloudMemorials.map((memorial, idx) => (
             <View 
               key={memorial.id} 
               className={styles.memorialCard}
@@ -107,41 +113,46 @@ const MemorialPage: React.FC = () => {
             >
               <View 
                 className={styles.memorialBanner}
-                style={{ backgroundImage: `url(${memorial.banner})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
+                style={{ background: bannerGradients[idx % bannerGradients.length] }}
               >
                 <View className={styles.memorialOverlay}>
                   <Image 
                     className={styles.memorialAvatar} 
-                    src={memorial.avatar} 
+                    src={memorial.petAvatar} 
                     mode="aspectFill"
                   />
                   <View className={styles.memorialInfo}>
                     <Text className={styles.memorialPetName}>{memorial.petName}</Text>
                     <Text className={styles.memorialStats}>
-                      {memorial.visitCount} 次探望 · {memorial.createTime} 建立
+                      👁️ {memorial.visitCount} 探望 · 🕯️ {memorial.candleCount} · 💐 {memorial.flowerCount}
                     </Text>
                   </View>
                 </View>
               </View>
               <View className={styles.memorialBody}>
-                <Text className={styles.memorialDesc}>{memorial.description}</Text>
-                <View className={styles.memorialPhotoRow}>
-                  {memorial.photos.slice(0, 4).map((photo, idx) => (
-                    <Image 
-                      key={idx} 
-                      className={styles.memorialPhoto} 
-                      src={photo} 
-                      mode="aspectFill"
-                    />
-                  ))}
-                </View>
+                <Text style={{ fontSize: '22rpx', color: '#9CA3AF', marginBottom: '8rpx', display: 'block' }}>
+                  {memorial.birthDate} — {memorial.passDate}
+                </Text>
+                <Text className={styles.memorialDesc}>"{memorial.epitaph}"</Text>
+                {memorial.photos.length > 0 && (
+                  <View className={styles.memorialPhotoRow}>
+                    {memorial.photos.slice(0, 4).map((photo, pIdx) => (
+                      <Image 
+                        key={pIdx} 
+                        className={styles.memorialPhoto} 
+                        src={photo} 
+                        mode="aspectFill"
+                      />
+                    ))}
+                  </View>
+                )}
               </View>
             </View>
           ))}
         </View>
 
         <Text className={styles.sectionTitle}>周年祭提醒</Text>
-        {reminders.map(reminder => {
+        {sortedReminders.map(reminder => {
           const { month, day, year } = formatDate(reminder.date);
           return (
             <View key={reminder.id} className={styles.reminderCard}>
@@ -156,7 +167,9 @@ const MemorialPage: React.FC = () => {
                 <Text className={styles.reminderTitle}>
                   {reminder.petName} · {getReminderTypeLabel(reminder.type)}
                 </Text>
-                <Text className={styles.reminderMeta}>{year}年 · 开启提醒</Text>
+                <Text className={styles.reminderMeta}>
+                  {year}年 · 还有 {reminder.daysLeft} 天 · {reminder.enabled ? '已开启提醒' : '提醒已关闭'}
+                </Text>
               </View>
               <View className={styles.reminderSwitch} onClick={() => toggleReminder(reminder.id)}>
                 <View className={reminder.enabled ? styles.switchOn : styles.switchOff}>

@@ -1,37 +1,36 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, Image } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useRouter } from '@tarojs/taro';
 import styles from './index.module.scss';
+import classnames from 'classnames';
 import ServiceSteps from '@/components/ServiceStep';
-import { mockOrderList, getServiceSteps, orderStatusConfig } from '@/data/mock';
+import { mockOrderList, getServiceSteps, orderStatusConfig, getOrderById } from '@/data/mock';
 import type { Order } from '@/types';
 
-const mockServices = [
-  { name: '上门接运服务', desc: '专车接送 · 标准距离', price: 380 },
-  { name: '宁静告别厅', desc: '容纳30人 · 2小时使用', price: 2880 },
-  { name: '单独火化', desc: '标准体型 · 独立火化炉', price: 1680 },
-  { name: '汉白玉骨灰盒', desc: '典雅款 · 中号尺寸', price: 1280 },
-  { name: '爪印留存', desc: '水晶滴胶 · 附纪念卡', price: 380 },
-  { name: '定制纪念项链', desc: '925银 · 刻字款', price: 580 }
-];
-
 const OrderDetailPage: React.FC = () => {
-  const order: Order = useMemo(() => mockOrderList[0], []);
-  const petInfo = useMemo(() => order.pet, [order]);
-  const statusConfig = useMemo(() => orderStatusConfig[order.status], [order.status]);
-  const steps = useMemo(() => getServiceSteps(order.currentStep, order.cremationType), [order.currentStep, order.cremationType]);
+  const router = useRouter();
+  const orderId = router.params.id || 'order_001';
+  
+  const [order, setOrder] = useState<Order | undefined>(
+    getOrderById(orderId) || mockOrderList[0]
+  );
 
-  const subtotal = mockServices.reduce((s, i) => s + i.price, 0);
-  const discount = Math.round(subtotal * 0.05);
-  const total = subtotal - discount;
-  const paid = Math.round(total * 0.3);
-  const remaining = total - paid;
+  const petInfo = useMemo(() => order?.pet || order?.petInfo, [order]);
+  const statusConfig = useMemo(() => order ? orderStatusConfig[order.status] : orderStatusConfig.pending, [order]);
+  const steps = useMemo(() => order ? getServiceSteps(order.currentStep, order.cremationType) : [], [order]);
+
+  const serviceItems = useMemo(() => order?.serviceItems || [], [order]);
+  const subtotal = useMemo(() => serviceItems.reduce((s, i) => s + i.price, 0), [serviceItems]);
+  const discountAmount = useMemo(() => order?.discountAmount || 0, [order]);
+  const totalPrice = useMemo(() => order?.totalPrice || 0, [order]);
+  const paidAmount = useMemo(() => order?.paidAmount || 0, [order]);
+  const remaining = useMemo(() => totalPrice - paidAmount, [totalPrice, paidAmount]);
 
   const handlePay = () => {
-    console.log('[OrderDetail] 支付尾款:', remaining);
+    if (!order) return;
     Taro.showModal({
       title: '确认支付',
-      content: `您需要支付尾款：¥${remaining.toLocaleString()}\n\n请选择支付方式：`,
+      content: `您需要支付：¥${remaining.toLocaleString()}\n\n请选择支付方式：`,
       confirmText: '确认支付',
       confirmColor: '#7B5BFF',
       success: (res) => {
@@ -39,22 +38,36 @@ const OrderDetailPage: React.FC = () => {
           Taro.showLoading({ title: '支付中...' });
           setTimeout(() => {
             Taro.hideLoading();
+            setOrder(prev => prev ? {
+              ...prev,
+              paidAmount: prev.totalPrice,
+              status: prev.status === 'pending' ? 'picking_up' : 'completed',
+              statusText: prev.status === 'pending' ? '接运中' : '服务已完成'
+            } : prev);
             Taro.showToast({ title: '支付成功', icon: 'success' });
-          }, 1500);
+          }, 1200);
         }
       }
     });
   };
 
   const handleContact = () => {
-    console.log('[OrderDetail] 联系客服');
     Taro.makePhoneCall({ phoneNumber: '400-888-6666' }).catch(() => {});
   };
 
   const handleInvoice = () => {
-    console.log('[OrderDetail] 申请发票');
     Taro.showToast({ title: '请联系客服申请', icon: 'none' });
   };
+
+  if (!order || !petInfo) {
+    return (
+      <View className={styles.container}>
+        <View style={{ textAlign: 'center', padding: '100rpx 0', color: '#9CA3AF' }}>
+          <Text>订单不存在</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View className={styles.container}>
@@ -68,7 +81,7 @@ const OrderDetailPage: React.FC = () => {
         </Text>
         <View className={styles.orderNoRow}>
           <Text>订单号：{order.orderNo}</Text>
-          <Text>下单：{order.createdAt}</Text>
+          <Text>下单：{order.createTime}</Text>
         </View>
       </View>
 
@@ -82,7 +95,8 @@ const OrderDetailPage: React.FC = () => {
               <Text>{petInfo.species === 'dog' ? '🐶 狗狗' : petInfo.species === 'cat' ? '🐱 猫咪' : '🐰 其他'}</Text>
               <Text>{petInfo.breed}</Text>
               <Text>{petInfo.gender === 'male' ? '♂ 公' : '♀ 母'}</Text>
-              <Text>{petInfo.weight}kg</Text>
+              <Text>{petInfo.weight}</Text>
+              <Text>{petInfo.age}</Text>
             </View>
           </View>
         </View>
@@ -98,7 +112,7 @@ const OrderDetailPage: React.FC = () => {
       <View className={styles.card}>
         <Text className={styles.cardTitle}>📋 服务项目明细</Text>
         <View className={styles.serviceList}>
-          {mockServices.map((svc, idx) => (
+          {serviceItems.map((svc, idx) => (
             <View key={idx} className={styles.serviceItem}>
               <View className={styles.serviceInfo}>
                 <Text className={styles.serviceName}>{svc.name}</Text>
@@ -117,19 +131,21 @@ const OrderDetailPage: React.FC = () => {
             <Text className={styles.priceLabel}>服务项目合计</Text>
             <Text className={styles.priceValue}>¥{subtotal.toLocaleString()}</Text>
           </View>
+          {discountAmount > 0 && (
+            <View className={styles.priceRow}>
+              <Text className={styles.priceLabel}>
+                <Text className={styles.discountTag}>优惠</Text>新客/会员折扣
+              </Text>
+              <Text className={styles.priceValue}>- ¥{discountAmount.toLocaleString()}</Text>
+            </View>
+          )}
           <View className={styles.priceRow}>
-            <Text className={styles.priceLabel}>
-              <Text className={styles.discountTag}>优惠</Text>新客95折
-            </Text>
-            <Text className={styles.priceValue}>- ¥{discount.toLocaleString()}</Text>
-          </View>
-          <View className={styles.priceRow}>
-            <Text className={styles.priceLabel}>已支付订金（30%）</Text>
-            <Text className={styles.priceValue}>- ¥{paid.toLocaleString()}</Text>
+            <Text className={styles.priceLabel}>已支付金额</Text>
+            <Text className={styles.priceValue}>- ¥{paidAmount.toLocaleString()}</Text>
           </View>
           <View className={classnames(styles.priceRow, styles.total)}>
             <Text className={styles.priceLabel}>订单总额</Text>
-            <Text className={styles.priceValue}>¥{total.toLocaleString()}</Text>
+            <Text className={styles.priceValue}>¥{totalPrice.toLocaleString()}</Text>
           </View>
         </View>
       </View>
@@ -143,11 +159,11 @@ const OrderDetailPage: React.FC = () => {
           </View>
           <View className={styles.infoRow}>
             <Text className={styles.infoLabel}>联系电话</Text>
-            <Text className={styles.infoValue}>{order.phone}</Text>
+            <Text className={styles.infoValue}>{order.customerPhone}</Text>
           </View>
           <View className={styles.infoRow}>
             <Text className={styles.infoLabel}>接运地址</Text>
-            <Text className={styles.infoValue}>{order.address}</Text>
+            <Text className={styles.infoValue}>{order.pickupAddress || order.address}</Text>
           </View>
         </View>
       </View>
@@ -155,14 +171,14 @@ const OrderDetailPage: React.FC = () => {
       <View className={styles.bottomBar}>
         <View className={styles.priceTotalRow}>
           <Text className={styles.remainingLabel}>
-            {order.status === 'pending' ? '待支付订金' : order.status === 'completed' ? '已全额支付' : '待支付尾款'}
+            {order.status === 'pending' ? '待支付订金' : order.status === 'completed' ? '已全额支付' : `待支付尾款 (${(paidAmount/totalPrice*100).toFixed(0)}%已付)`}
           </Text>
           <View>
             <Text className={styles.remainingValue}>
-              ¥{order.status === 'pending' ? paid.toLocaleString() : remaining.toLocaleString()}
+              ¥{order.status === 'pending' ? totalPrice.toLocaleString() : remaining.toLocaleString()}
             </Text>
             <Text className={styles.remainingValueSmall}>
-              (总额 ¥{total.toLocaleString()})
+              (总额 ¥{totalPrice.toLocaleString()})
             </Text>
           </View>
         </View>
@@ -177,7 +193,7 @@ const OrderDetailPage: React.FC = () => {
               📞 联系客服
             </View>
             <View className={styles.primaryBtn} onClick={handlePay}>
-              {order.status === 'pending' ? '立即支付订金' : '立即支付尾款'}
+              {order.status === 'pending' ? '立即支付' : '立即支付尾款'}
             </View>
           </View>
         )}

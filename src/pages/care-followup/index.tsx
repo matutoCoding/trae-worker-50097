@@ -4,6 +4,7 @@ import Taro from '@tarojs/taro';
 import styles from './index.module.scss';
 import classnames from 'classnames';
 import { mockCareFollowUps } from '@/data/mock';
+import type { CareFollowUpType, CareFollowUpStatus } from '@/types';
 
 const moodOptions = [
   { key: 1, emoji: '😢', label: '难过' },
@@ -28,10 +29,29 @@ const careResources = [
   { emoji: '☎️', title: '专业疏导', desc: '心理咨询师预约通道' }
 ];
 
+const typeMap: Record<CareFollowUpType, { emoji: string; label: string; className: string }> = {
+  phone:   { emoji: '📞', label: '电话回访',  className: 'typePhone'   },
+  message: { emoji: '💬', label: '消息问候',  className: 'typeMessage' },
+  visit:   { emoji: '🚗', label: '上门关怀',  className: 'typeVisit'   }
+};
+
+const statusMap: Record<CareFollowUpStatus, { text: string; className: string }> = {
+  done:    { text: '已完成', className: 'statusDone'    },
+  pending: { text: '待进行', className: 'statusPending' }
+};
+
 const CareFollowupPage: React.FC = () => {
-  const [moodIndex, setMoodIndex] = useState<number>(2);
+  const [moodIndex, setMoodIndex] = useState<number>(3);
   const [message, setMessage] = useState('');
   const [needSupport, setNeedSupport] = useState<string[]>([]);
+  const [submittedResult, setSubmittedResult] = useState<{
+    mood: string;
+    moodLabel: string;
+    message: string;
+    needSupport: string[];
+    submitTime: string;
+  } | null>(null);
+
   const followups = useMemo(() => mockCareFollowUps, []);
 
   const toggleSupport = (id: string) => {
@@ -42,14 +62,11 @@ const CareFollowupPage: React.FC = () => {
   };
 
   const handleSubmit = () => {
-    console.log('[CareFollowup] 提交回访', {
-      mood: moodOptions.find(m => m.key === moodIndex),
-      message,
-      needSupport
-    });
+    const selectedMood = moodOptions.find(m => m.key === moodIndex);
+    const selectedMoodLabel = selectedMood ? selectedMood.label : '平静';
 
     Taro.showModal({
-      title: '提交回访反馈',
+      title: '提交今日反馈',
       content: '感谢您的反馈，我们会一直陪伴您走过这段时光。💜',
       confirmText: '确认提交',
       confirmColor: '#7B5BFF',
@@ -59,16 +76,37 @@ const CareFollowupPage: React.FC = () => {
           Taro.showLoading({ title: '提交中...' });
           setTimeout(() => {
             Taro.hideLoading();
-            Taro.showToast({ title: '提交成功', icon: 'success' });
+            const now = new Date();
+            const pad = (n: number) => n.toString().padStart(2, '0');
+            const submitTime = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            
+            setSubmittedResult({
+              mood: selectedMood?.emoji || '😐',
+              moodLabel: selectedMoodLabel,
+              message,
+              needSupport: [...needSupport],
+              submitTime
+            });
+            
             setMessage('');
+            setNeedSupport([]);
+            setMoodIndex(3);
+            
+            Taro.showToast({ title: '提交成功', icon: 'success' });
           }, 1000);
         }
       }
     });
   };
 
+  const handleResetAll = () => {
+    setSubmittedResult(null);
+    setMessage('');
+    setNeedSupport([]);
+    setMoodIndex(3);
+  };
+
   const handleResourceClick = (title: string) => {
-    console.log('[CareFollowup] 点击资源:', title);
     Taro.showToast({ title: `${title}即将上线`, icon: 'none' });
   };
 
@@ -99,29 +137,42 @@ const CareFollowupPage: React.FC = () => {
       <View className={styles.card}>
         <View className={styles.cardHeader}>
           <Text className={styles.cardTitle}>📋 关怀回访记录</Text>
-          <Text className={styles.cardMore}>全部记录 ›</Text>
+          <Text className={styles.cardMore}>共 {followups.length} 次 ›</Text>
         </View>
         <View className={styles.followupList}>
-          {followups.map(item => (
-            <View key={item.id} className={styles.followupItem}>
-              <View className={classnames(styles.followupTypeIcon, styles[`type${item.type}`])}>
-                {item.type === 1 && '🕊️'}
-                {item.type === 3 && '🌸'}
-                {item.type === 7 && '💚'}
-                {item.type === 30 && '💫'}
-              </View>
-              <View className={styles.followupContent}>
-                <Text className={styles.followupTitle}>{item.title}</Text>
-                <Text className={styles.followupDate}>{item.date} · {item.counselor}</Text>
-                <Text className={styles.followupNote}>{item.note}</Text>
-              </View>
-              <View className={styles.followupStatus}>
-                <View className={classnames(styles.statusTag, styles[item.status])}>
-                  {item.status === 'done' ? '已完成' : '待进行'}
+          {followups.map(item => {
+            const typeInfo = typeMap[item.type] || typeMap.phone;
+            const statusInfo = statusMap[item.status] || statusMap.pending;
+            return (
+              <View key={item.id} className={styles.followupItem}>
+                <View className={classnames(styles.followupTypeIcon, styles[typeInfo.className])}>
+                  {typeInfo.emoji}
+                </View>
+                <View className={styles.followupContent}>
+                  <View style={{ display: 'flex', alignItems: 'center', gap: '12rpx', marginBottom: '8rpx' }}>
+                    <Text className={styles.followupTitle}>{typeInfo.label}</Text>
+                    <View style={{
+                      padding: '2rpx 14rpx',
+                      borderRadius: '100rpx',
+                      background: '#F3F0FF',
+                      color: '#7B5BFF',
+                      fontSize: '22rpx',
+                      fontWeight: '500'
+                    }}>
+                      🐾 {item.petName}
+                    </View>
+                  </View>
+                  <Text className={styles.followupDate}>{item.date} · {item.counselor}</Text>
+                  <Text className={styles.followupNote}>{item.content}</Text>
+                </View>
+                <View className={styles.followupStatus}>
+                  <View className={classnames(styles.statusTag, styles[statusInfo.className])}>
+                    {statusInfo.text}
+                  </View>
                 </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
         </View>
       </View>
 
@@ -129,6 +180,44 @@ const CareFollowupPage: React.FC = () => {
         <View className={styles.cardHeader}>
           <Text className={styles.cardTitle}>💬 今日心情打卡</Text>
         </View>
+
+        {submittedResult && (
+          <View style={{
+            background: 'linear-gradient(135deg, #F3F0FF 0%, #FAF5FF 100%)',
+            borderRadius: '20rpx',
+            padding: '28rpx 32rpx',
+            marginBottom: '32rpx',
+            border: '2rpx solid #E9E5FF'
+          }}>
+            <View style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20rpx' }}>
+              <Text style={{ fontSize: '28rpx', fontWeight: '600', color: '#7B5BFF' }}>
+                ✅ 已提交今日反馈
+              </Text>
+              <Text style={{ fontSize: '22rpx', color: '#9CA3AF' }}>
+                {submittedResult.submitTime}
+              </Text>
+            </View>
+            <View style={{ display: 'flex', flexDirection: 'column', gap: '12rpx' }}>
+              <Text style={{ fontSize: '26rpx', color: '#374151' }}>
+                心情：{submittedResult.mood} {submittedResult.moodLabel}
+              </Text>
+              {submittedResult.message && (
+                <Text style={{ fontSize: '26rpx', color: '#4B5563', lineHeight: '40rpx' }}>
+                  留言：{submittedResult.message}
+                </Text>
+              )}
+              {submittedResult.needSupport.length > 0 && submittedResult.needSupport[0] !== 'none' && (
+                <Text style={{ fontSize: '26rpx', color: '#4B5563', lineHeight: '40rpx' }}>
+                  需要支持：{submittedResult.needSupport
+                    .map(id => supportOptions.find(o => o.id === id)?.label || id)
+                    .filter(Boolean)
+                    .join('；')}
+                </Text>
+              )}
+            </View>
+          </View>
+        )}
+
         <View className={styles.formItem}>
           <Text className={classnames(styles.formLabel, styles.formLabelRequired)}>
             今天您的心情如何？
@@ -189,13 +278,11 @@ const CareFollowupPage: React.FC = () => {
         </View>
       </View>
 
+      <View style={{ height: '180rpx' }} />
+
       <View className={styles.bottomBar}>
-        <View className={styles.cancelBtn} onClick={() => {
-          setMessage('');
-          setNeedSupport([]);
-          setMoodIndex(2);
-        }}>
-          重置
+        <View className={styles.cancelBtn} onClick={handleResetAll}>
+          {submittedResult ? '清除结果' : '重置'}
         </View>
         <View className={styles.submitBtn} onClick={handleSubmit}>
           提交今日反馈 💜

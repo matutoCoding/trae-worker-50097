@@ -33,7 +33,7 @@ const MinePage: React.FC = () => {
     }
   }, [filter, orders]);
 
-  const pendingCareCount = mockCareFollowUps.filter(c => !c.completed).length;
+  const pendingCareCount = mockCareFollowUps.filter(c => c.status === 'pending').length;
 
   const menuItems: MenuItemConfig[] = [
     { key: 'pet', icon: '🐾', bgColor: '#FFFBEB', title: '宠物档案管理', path: '/pages/pet-profile/index' },
@@ -148,7 +148,7 @@ const MinePage: React.FC = () => {
                 已完成 {orderStats.done > 0 && `(${orderStats.done})`}
               </Text>
             </View>
-            <View className={styles.orderTabItem} onClick={() => Taro.navigateTo({ url: '/pages/order-detail/index' })}>
+            <View className={styles.orderTabItem} onClick={() => Taro.navigateTo({ url: `/pages/order-detail/index?id=${mockOrderList[0]?.id || 'order_001'}` })}>
               <View className={styles.orderTabIcon} style={{ background: '#FEF2F2' }}>💰</View>
               <Text className={styles.orderTabLabel}>费用结算</Text>
             </View>
