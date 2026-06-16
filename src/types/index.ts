@@ -82,13 +82,15 @@ export interface MemorialMessage {
 }
 
 // 周年祭提醒
+export type AnniversaryReminderType = 'birthday' | 'passing' | 'custom';
+
 export interface AnniversaryReminder {
   id: string;
   petId: string;
   petName: string;
   date: string;
   title: string;
-  type: 'birthday' | 'passing' | 'custom';
+  type: AnniversaryReminderType;
   enabled: boolean;
   daysLeft: number;
 }

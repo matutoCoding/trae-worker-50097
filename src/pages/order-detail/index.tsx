@@ -22,9 +22,13 @@ const OrderDetailPage: React.FC = () => {
   const serviceItems = useMemo(() => order?.serviceItems || [], [order]);
   const subtotal = useMemo(() => serviceItems.reduce((s, i) => s + i.price, 0), [serviceItems]);
   const discountAmount = useMemo(() => order?.discountAmount || 0, [order]);
-  const totalPrice = useMemo(() => order?.totalPrice || 0, [order]);
+  // 金额严格按公式计算，确保和明细一致
+  // totalPrice = subtotal - discountAmount
+  // remaining = totalPrice - paidAmount
+  const totalPrice = useMemo(() => subtotal - discountAmount, [subtotal, discountAmount]);
   const paidAmount = useMemo(() => order?.paidAmount || 0, [order]);
-  const remaining = useMemo(() => totalPrice - paidAmount, [totalPrice, paidAmount]);
+  const remaining = useMemo(() => Math.max(0, totalPrice - paidAmount), [totalPrice, paidAmount]);
+  const paymentProgress = useMemo(() => totalPrice > 0 ? Math.round((paidAmount / totalPrice) * 100) : 0, [paidAmount, totalPrice]);
 
   const handlePay = () => {
     if (!order) return;
@@ -171,11 +175,15 @@ const OrderDetailPage: React.FC = () => {
       <View className={styles.bottomBar}>
         <View className={styles.priceTotalRow}>
           <Text className={styles.remainingLabel}>
-            {order.status === 'pending' ? '待支付订金' : order.status === 'completed' ? '已全额支付' : `待支付尾款 (${(paidAmount/totalPrice*100).toFixed(0)}%已付)`}
+            {remaining === 0
+              ? '已全额支付'
+              : paidAmount === 0
+                ? '待支付订金'
+                : `待支付尾款 (${paymentProgress}%已付)`}
           </Text>
           <View>
             <Text className={styles.remainingValue}>
-              ¥{order.status === 'pending' ? totalPrice.toLocaleString() : remaining.toLocaleString()}
+              ¥{remaining.toLocaleString()}
             </Text>
             <Text className={styles.remainingValueSmall}>
               (总额 ¥{totalPrice.toLocaleString()})
@@ -183,7 +191,7 @@ const OrderDetailPage: React.FC = () => {
           </View>
         </View>
 
-        {order.status === 'completed' ? (
+        {remaining === 0 ? (
           <View className={styles.doneBtn} onClick={handleInvoice}>
             申请发票
           </View>
@@ -193,7 +201,7 @@ const OrderDetailPage: React.FC = () => {
               📞 联系客服
             </View>
             <View className={styles.primaryBtn} onClick={handlePay}>
-              {order.status === 'pending' ? '立即支付' : '立即支付尾款'}
+              {paidAmount === 0 ? '立即支付订金' : '立即支付尾款'}
             </View>
           </View>
         )}

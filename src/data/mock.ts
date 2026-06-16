@@ -91,6 +91,9 @@ const order004Services: OrderServiceItem[] = [
 ];
 
 // ========== 订单 ==========
+// 计算规则: subtotal = sum(serviceItems.price)
+//          totalPrice = subtotal - discountAmount
+//          remainingAmount = totalPrice - paidAmount
 export const mockOrderList: Order[] = [
   {
     id: 'order_001',
@@ -111,6 +114,9 @@ export const mockOrderList: Order[] = [
     pawPrint: true,
     furSave: true,
     serviceItems: order001Services,
+    // subtotal = 380+800+1680+1880+380+280 = 5400
+    // discount = 0, totalPrice = 5400
+    // paid = 1620 (30%订金), remaining = 3780
     totalPrice: 5400,
     paidAmount: 1620,
     discountAmount: 0,
@@ -140,8 +146,11 @@ export const mockOrderList: Order[] = [
     furSave: false,
     cloudMemorialId: 'memorial_001',
     serviceItems: order002Services,
-    totalPrice: 5500,
-    paidAmount: 5500,
+    // subtotal = 380+1500+1680+1280+380+280 = 5500
+    // discount = 275 (新客9.5折), totalPrice = 5500 - 275 = 5225
+    // paid = 5225 (全额付清), remaining = 0
+    totalPrice: 5225,
+    paidAmount: 5225,
     discountAmount: 275,
     statusText: '服务已完成',
     currentStep: 6,
@@ -165,6 +174,9 @@ export const mockOrderList: Order[] = [
     pawPrint: false,
     furSave: true,
     serviceItems: order003Services,
+    // subtotal = 380+680+368+128 = 1556
+    // discount = 0, totalPrice = 1556
+    // paid = 1556 (全额), remaining = 0
     totalPrice: 1556,
     paidAmount: 1556,
     discountAmount: 0,
@@ -187,6 +199,9 @@ export const mockOrderList: Order[] = [
     pickupTime: '2026-06-17 09:00',
     address: '北京市丰台区南三环西路16号',
     serviceItems: order004Services,
+    // subtotal = 380
+    // discount = 0, totalPrice = 380
+    // paid = 0 (未支付订金), remaining = 380
     totalPrice: 380,
     paidAmount: 0,
     discountAmount: 0,
@@ -537,4 +552,9 @@ export const getMemorialByPetId = (petId: string): CloudMemorial | undefined => 
     const pet = mockPetList.find(p => p.id === petId);
     return pet && m.petName === pet.name;
   });
+};
+
+// ========== 工具：根据纪念馆ID获取纪念馆 ==========
+export const getMemorialById = (id: string): CloudMemorial | undefined => {
+  return mockCloudMemorials.find(m => m.id === id);
 };

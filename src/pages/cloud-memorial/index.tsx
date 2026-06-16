@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { View, Text, Image, Input, Textarea, Switch } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useRouter } from '@tarojs/taro';
 import styles from './index.module.scss';
 import classnames from 'classnames';
-import { mockCloudMemorials, mockAnniversaryReminders } from '@/data/mock';
+import { mockCloudMemorials, mockAnniversaryReminders, getMemorialById } from '@/data/mock';
 import type { CloudMemorial, AnniversaryReminder } from '@/types';
 
 const themeOptions = [
@@ -18,8 +18,15 @@ const themeOptions = [
 ];
 
 const CloudMemorialPage: React.FC = () => {
+  const router = useRouter();
+  const memorialId = router.params.id;
+
   const [memorials, setMemorials] = useState<CloudMemorial[]>(mockCloudMemorials);
-  const [currentMemorialIdx, setCurrentMemorialIdx] = useState<number>(0);
+  const [currentMemorialIdx, setCurrentMemorialIdx] = useState<number>(() => {
+    if (!memorialId) return 0;
+    const idx = mockCloudMemorials.findIndex(m => m.id === memorialId);
+    return idx >= 0 ? idx : 0;
+  });
   const [reminders, setReminders] = useState<AnniversaryReminder[]>(mockAnniversaryReminders);
   const [showCreate, setShowCreate] = useState<boolean>(mockCloudMemorials.length === 0);
   const [petName, setPetName] = useState('');

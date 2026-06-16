@@ -3,7 +3,7 @@ import { View, Text, ScrollView } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import styles from './index.module.scss';
 import OrderItem from '@/components/OrderItem';
-import { mockOrderList, mockCareFollowUps } from '@/data/mock';
+import { mockOrderList, mockCareFollowUps, mockPetList, mockCloudMemorials } from '@/data/mock';
 
 type OrderFilter = 'all' | 'pending' | 'progress' | 'done';
 
@@ -113,12 +113,12 @@ const MinePage: React.FC = () => {
         </View>
         <View className={styles.statsBarDivider} />
         <View className={styles.statsBarItem}>
-          <Text className={styles.statsBarNumber}>3</Text>
+          <Text className={styles.statsBarNumber}>{mockPetList.length}</Text>
           <Text className={styles.statsBarLabel}>宠物档案</Text>
         </View>
         <View className={styles.statsBarDivider} />
         <View className={styles.statsBarItem}>
-          <Text className={styles.statsBarNumber}>1</Text>
+          <Text className={styles.statsBarNumber}>{mockCloudMemorials.length}</Text>
           <Text className={styles.statsBarLabel}>纪念馆</Text>
         </View>
       </View>
